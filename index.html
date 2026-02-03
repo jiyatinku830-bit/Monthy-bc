@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fareena BC Admin</title>
+    <style>
+        body { background: #f1f5f9; font-family: sans-serif; padding: 15px; }
+        .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f8fafc; color: #64748b; font-size: 11px; text-transform: uppercase; }
+        .name-input { width: 100%; border: none; background: transparent; font-size: 14px; color: #1e293b; outline: none; }
+        .name-input:focus { border-bottom: 1px solid #f59e0b; }
+        .status-cell { font-weight: bold; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .paid { background: #dcfce7; color: #166534; }
+        .pending { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Fareena BC Admin Portal</h1>
+    <p style="color: #64748b; font-size: 13px;">Tap names to type. Tap status to toggle PAID/PENDING.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Member Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const months = ["Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26", "Dec 26", "Jan 27", "Feb 27", "Mar 27", "Apr 27", "May 27", "Jun 27", "Jul 27", "Aug 27", "Sep 27"];
+
+    // Load saved names and payment states
+    let savedData = JSON.parse(localStorage.getItem('bcAdminData')) || months.map(m => ({ name: "", paid: false }));
+
+    function render() {
+        const body = document.getElementById('ledgerBody');
+        body.innerHTML = '';
+        months.forEach((month, i) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td style="font-size: 13px; color: #64748b;">${month}</td>
+                <td><input class="name-input" type="text" value="${savedData[i].name}" placeholder="Enter Name..." oninput="updateName(${i}, this.value)"></td>
+                <td><span class="status-cell ${savedData[i].paid ? 'paid' : 'pending'}" onclick="toggle(${i})">${savedData[i].paid ? 'PAID' : 'PENDING'}</span></td>
+            `;
+            body.appendChild(row);
+        });
+    }
+
+    function updateName(i, val) { savedData[i].name = val; save(); }
+    function toggle(i) { savedData[i].paid = !savedData[i].paid; save(); render(); }
+    function save() { localStorage.setItem('bcAdminData', JSON.stringify(savedData)); }
+
+    render();
+</script>
+</body>
+</html>
